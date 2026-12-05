@@ -22,8 +22,6 @@ enum IntoColorError {
     IntConversion,
 }
 
-// I AM NOT DONE
-
 // 你的任务是完成这个实现并返回一个 Ok 结果，内含一个 Color 类型。
 // 你需要针对一个包含三个整数的元组、一个包含三个整数的数组以及一个整数切片创建实现。
 //
@@ -31,10 +29,24 @@ enum IntoColorError {
 // 但是为切片创建的实现需要检查切片的长度！
 // 还要注意正确的 RGB 颜色的值必须为 0..=255 范围内的整数。
 
+fn to_u8(v: i16) -> Result<u8, IntoColorError> {
+    u8::try_from(v).map_err(|_| IntoColorError::IntConversion)
+}
+
+// 唯一的构造入口，三个实现共享
+fn color_from_i16(r: i16, g: i16, b: i16) -> Result<Color, IntoColorError> {
+    Ok(Color {
+        red: to_u8(r)?,
+        green: to_u8(g)?,
+        blue: to_u8(b)?,
+    })
+}
+
 // 元组实现
 impl TryFrom<(i16, i16, i16)> for Color {
     type Error = IntoColorError;
     fn try_from(tuple: (i16, i16, i16)) -> Result<Self, Self::Error> {
+        color_from_i16(tuple.0, tuple.1, tuple.2)
     }
 }
 
@@ -42,6 +54,8 @@ impl TryFrom<(i16, i16, i16)> for Color {
 impl TryFrom<[i16; 3]> for Color {
     type Error = IntoColorError;
     fn try_from(arr: [i16; 3]) -> Result<Self, Self::Error> {
+        let [r, g, b] = arr;
+        color_from_i16(r, g, b)
     }
 }
 
@@ -49,6 +63,8 @@ impl TryFrom<[i16; 3]> for Color {
 impl TryFrom<&[i16]> for Color {
     type Error = IntoColorError;
     fn try_from(slice: &[i16]) -> Result<Self, Self::Error> {
+        let arr = <[i16; 3]>::try_from(slice).map_err(|_| IntoColorError::BadLen)?;
+        Color::try_from(arr)
     }
 }
 

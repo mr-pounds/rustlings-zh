@@ -33,10 +33,33 @@ impl Default for Person {
 // 如果当解析 age 时发生了错误，那么返回默认版本的 Person
 // 不然， 利用结果返回一个实例化的 Person 对象。
 
-// I AM NOT DONE
-
 impl From<&str> for Person {
     fn from(s: &str) -> Person {
+        if s.is_empty() {
+            return Person::default();
+        }
+
+        let mut parts = s.split(',');
+        let name = parts.next().unwrap_or("");
+
+        let age_str = match parts.next() {
+            Some(age) => age,
+            None => return Person::default(),
+        };
+
+        // 如果 name 为空，或者还有多余字段，例如：
+        // "Mike,32," / "Mike,32,man"，都回退到默认值
+        if name.is_empty() || parts.next().is_some() {
+            return Person::default();
+        }
+
+        match age_str.parse::<usize>() {
+            Ok(age) => Person {
+                name: name.to_string(),
+                age,
+            },
+            Err(_) => Person::default(),
+        }
     }
 }
 
